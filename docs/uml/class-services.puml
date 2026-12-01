@@ -1,0 +1,46 @@
+@startuml class-services
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+title Сервисы и интерфейсы
+interface IPlatformAdapter
+interface IReviewRepository
+interface IDisputeRepository
+interface IRatingRepository
+class RatingCalculator {
+  - {static} HALF_LIFE_DAYS : int = 180
+  - weight(ageDays : int) : double
+  + calculate(scores : ReviewScore[*]) : double [0..1]
+}
+class ReviewService {
+  + submitReview(dealId : long, score : int, text : string) : Review
+  + getHistory(userId : long) : Review[*]
+  + hideReview(reviewId : long) : void
+  + markDisputed(reviewId : long) : void
+  - recalculate(userId : long) : void
+}
+class DisputeService {
+  + openDispute(reviewId : long, reason : DisputeReason, text : string) : Dispute
+  + decide(disputeId : long, type : DecisionType, text : string) : void
+  + listByStatus(status : DisputeStatus) : Dispute[*]
+}
+class RatingApiController {
+  + getRating(userId : long, apiKey : string) : RatingDto
+}
+class NotificationService {
+  + notify(n : Notification) : void
+}
+interface INotificationChannel
+ReviewService ..> IPlatformAdapter : <<use>>
+ReviewService ..> IReviewRepository : <<use>>
+ReviewService ..> IRatingRepository : <<use>>
+ReviewService --> RatingCalculator
+ReviewService --> NotificationService
+DisputeService ..> IDisputeRepository : <<use>>
+DisputeService --> ReviewService
+DisputeService --> NotificationService
+RatingApiController ..> IRatingRepository : <<use>>
+NotificationService o-- "1..*" INotificationChannel : channels
+RatingApiController -[hidden]right- DisputeService
+@enduml

@@ -1,0 +1,107 @@
+@startuml class-domain
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+title Модель предметной области: отзывы, рейтинг, споры
+enum ReviewStatus {
+  Active
+  Disputed
+  Hidden
+}
+enum DisputeStatus {
+  Open
+  InReview
+  Resolved
+  Rejected
+}
+enum DisputeReason {
+  FalseInformation
+  Insult
+  NotFromDeal
+  RulesViolation
+  Other
+}
+enum DecisionType {
+  Keep
+  Hide
+}
+class Review {
+  - id : long
+  - dealId : long
+  - authorId : long
+  - targetId : long
+  - score : int
+  - text : string
+  - status : ReviewStatus
+  - createdAt : DateTime
+  + hide() : void
+  + markDisputed() : void
+  + clearDisputed() : void
+  + ageDays(now : DateTime) : int
+}
+class ReviewVersion {
+  - id : long
+  - score : int
+  - text : string
+  - status : ReviewStatus
+  - changedBy : long
+  - changedAt : DateTime
+}
+class Rating {
+  - userId : long
+  - value : double [0..1]
+  - reviewsCount : int
+  - updatedAt : DateTime
+}
+class Dispute {
+  - id : long
+  - openedBy : long
+  - reason : DisputeReason
+  - description : string
+  - status : DisputeStatus
+  - openedAt : DateTime
+  - dueAt : DateTime
+  + takeInReview() : void
+  + resolve(decision : DecisionType, justification : string) : void
+  + isOverdue(now : DateTime) : bool
+}
+class DisputeEvidence {
+  - fileName : string
+  - storagePath : string
+}
+class DisputeDecision {
+  - moderatorId : long
+  - type : DecisionType
+  - justification : string
+  - decidedAt : DateTime
+}
+abstract class Notification {
+  # userId : long
+  # createdAt : DateTime
+  + {abstract} subject() : string
+  + {abstract} body() : string
+}
+class NewReviewNotification {
+  - reviewId : long
+  + subject() : string
+  + body() : string
+}
+class DisputeStatusNotification {
+  - disputeId : long
+  - status : DisputeStatus
+  + subject() : string
+  + body() : string
+}
+Review "1" *-- "0..*" ReviewVersion : versions
+Review --> ReviewStatus
+Review "1" <-- "0..*" Dispute : review
+Dispute --> DisputeStatus
+Dispute --> DisputeReason
+Dispute "1" *-- "0..*" DisputeEvidence : evidence
+Dispute "1" *-- "0..1" DisputeDecision : decision
+DisputeDecision --> DecisionType
+Rating "1" ..> "0..*" Review : считается по
+Notification <|-- NewReviewNotification
+Notification <|-- DisputeStatusNotification
+@enduml

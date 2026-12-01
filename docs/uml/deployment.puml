@@ -1,0 +1,43 @@
+@startuml deployment
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+title Диаграмма развёртывания RepuTrust
+left to right direction
+node "Компьютер пользователя" <<device>> as Client {
+  node "Браузер" <<execution environment>> as Browser
+}
+node "Сервер платформы" <<device>> as PlatSrv {
+  artifact "platform.exe" as PlatArt
+}
+node "Сервер RepuTrust" <<device>> as RTSrv {
+  node "ОС Linux или Windows" <<execution environment>> as OS {
+    artifact "reputrust-service" <<executable>> as Svc
+    artifact "rating_calculator.lib" <<library>> as Lib
+    artifact "config.ini" <<file>> as Cfg
+    artifact "migrations.sql" <<file>> as Mig
+  }
+}
+node "Сервер базы данных" <<device>> as DbSrv {
+  node "PostgreSQL" <<execution environment>> as Pg {
+    database "reputrust_db" <<database>> as Db
+  }
+}
+node "Почтовый сервер" <<device>> as MailSrv {
+  node "SMTP" <<execution environment>> as Smtp
+}
+component "REST API" as cAPI
+component "Review Service" as cRS
+component "Rating Calculator" as cRC
+Svc ..> cAPI : <<manifest>>
+Svc ..> cRS : <<manifest>>
+Lib ..> cRC : <<manifest>>
+Svc ..> Cfg : <<use>>
+Svc ..> Lib : <<use>>
+Mig ..> Db : <<deploy>>
+Browser -- Svc : HTTPS
+PlatSrv -- Svc : HTTP (API платформы)
+Svc -- Pg : TCP 5432
+Svc -- Smtp : SMTP 587
+@enduml
