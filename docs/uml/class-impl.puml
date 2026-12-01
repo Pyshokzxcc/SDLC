@@ -1,0 +1,48 @@
+@startuml class-impl
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+title Реализации интерфейсов
+left to right direction
+interface IPlatformAdapter {
+  + isDealCompleted(dealId : long) : bool
+  + getRole(userId : long) : Role
+}
+interface IReviewRepository {
+  + save(review : Review) : void
+  + findByTarget(userId : long) : Review[*]
+}
+interface IDisputeRepository {
+  + save(dispute : Dispute) : void
+  + findActiveByReview(reviewId : long) : Dispute
+}
+interface IRatingRepository {
+  + save(rating : Rating) : void
+  + find(userId : long) : Rating
+}
+interface INotificationChannel {
+  + send(to : string, subject : string, body : string) : bool
+}
+class PlatformAdapter {
+  - baseUrl : string
+}
+class PostgresReviewRepository {
+  - conn : DbConnection
+}
+class PostgresDisputeRepository {
+  - conn : DbConnection
+}
+class PostgresRatingRepository {
+  - conn : DbConnection
+}
+class EmailChannel {
+  - smtpHost : string
+  - smtpPort : int = 587
+}
+PlatformAdapter ..|> IPlatformAdapter
+PostgresReviewRepository ..|> IReviewRepository
+PostgresDisputeRepository ..|> IDisputeRepository
+PostgresRatingRepository ..|> IRatingRepository
+EmailChannel ..|> INotificationChannel
+@enduml

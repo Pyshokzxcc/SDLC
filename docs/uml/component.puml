@@ -1,0 +1,53 @@
+@startuml component
+skinparam defaultFontName DejaVu Sans
+skinparam shadowing false
+skinparam dpi 130
+skinparam classAttributeIconSize 0
+title Диаграмма компонентов RepuTrust
+left to right direction
+package "RepuTrust" <<subsystem>> {
+  component "Web UI" as UI
+  component "REST API" as API
+  component "Review Service" as RS
+  component "Dispute Service" as DS
+  component "Rating Calculator" as RC
+  component "Notification Service" as NS
+  component "Platform Adapter" as PA
+  component "Data Access" as DA
+}
+interface "IRatingApi" as IRatingApi
+interface "IReviewService" as IRS
+interface "IDisputeService" as IDS
+interface "IRatingCalculator" as IRC
+interface "INotification" as INS
+interface "IPlatform" as IPL
+interface "IStorage" as IST
+interface "ISmtp" as ISmtp
+interface "IPlatformApi" as IPlatformApi
+API -- IRatingApi
+UI ..> IRS
+UI ..> IDS
+API ..> IRS
+RS -- IRS
+DS -- IDS
+RC -- IRC
+NS -- INS
+PA -- IPL
+DA -- IST
+RS ..> IRC
+RS ..> IPL
+RS ..> IST
+RS ..> INS
+DS ..> IRS
+DS ..> IST
+DS ..> INS
+API ..> IST
+component "Платформа" as Platform <<external>>
+component "SMTP-сервер" as Smtp <<external>>
+component "Модуль платформы" as Mod <<external>>
+IPlatformApi -- Platform
+PA ..> IPlatformApi
+NS ..> ISmtp
+ISmtp -- Smtp
+Mod ..> IRatingApi
+@enduml
